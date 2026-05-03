@@ -1,0 +1,23 @@
+{
+  "name": "ronin-x-cli",
+  "version": "1.1.0-beta",
+  "description": "RONIN-X Autonomous CLI Agent â€” Powered by Qwen 3.5 Uncensored via Ollama",
+  "type": "module",
+  "bin": {
+    "ronin": "./src/index.js"
+  },
+  "scripts": {
+    "start": "node src/index.js",
+    "dev": "node --watch src/index.js"
+  },
+  "dependencies": {
+    "chalk": "^5.4.1",
+    "cli-spinners": "^3.2.0",
+    "marked": "^15.0.0",
+    "marked-terminal": "^7.3.0",
+    "ora": "^8.2.0"
+  },
+  "engines": {
+    "node": ">=20.0.0"
+  }
+}
