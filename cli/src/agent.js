@@ -94,20 +94,11 @@ export async function agentLoop(userMessage, conversationHistory, maxRounds, abo
     spinner.start();
 
     let fullResponse = '';
-    let streamStarted = false;
 
     try {
       fullResponse = await chatStream(conversationHistory, (token) => {
-        // Check abort during streaming
         if (abortSignal?.aborted) return;
-
-        if (!streamStarted) {
-          spinner.stop();
-          streamStarted = true;
-          console.log();
-          divider(round === 1 ? 'RESPONSE' : `ROUND ${round}`, C.purple);
-        }
-        process.stdout.write(token);
+        fullResponse += token;
       }, abortSignal);
     } catch (err) {
       spinner.stop();
@@ -130,20 +121,36 @@ export async function agentLoop(userMessage, conversationHistory, maxRounds, abo
     }
 
     if (abortSignal?.aborted) {
-      if (!streamStarted) spinner.stop();
+      spinner.stop();
       return;
     }
 
-    if (!streamStarted) {
-      spinner.stop();
+    spinner.stop();
+
+    const toolCallKeywords = ['```tool_call', '```tool', '```json', '{"tool":', '{\n  "tool":', '{\r\n  "tool":'];
+    let hasToolCall = false;
+    for (const kw of toolCallKeywords) {
+      if (fullResponse.includes(kw)) {
+        hasToolCall = true;
+        break;
+      }
     }
-    
-    // Final clear/format of the response
-    if (streamStarted) {
-      console.log('\n');
-      // If we wanted to re-render the whole thing as Markdown after streaming:
-      // process.stdout.moveCursor(0, -countLines(fullResponse));
-      // printMarkdown(fullResponse);
+
+    if (!hasToolCall) {
+      const reverseKeywords = ['{"params":', '{\n  "params":', '{\r\n  "params":'];
+      for (const kw of reverseKeywords) {
+        if (fullResponse.includes(kw)) {
+          hasToolCall = true;
+          break;
+        }
+      }
+    }
+
+    if (!hasToolCall && fullResponse.trim()) {
+      console.log();
+      divider(round === 1 ? 'RESPONSE' : `ROUND ${round}`, C.purple);
+      printMarkdown(fullResponse);
+      console.log();
     }
 
     // Save assistant reply

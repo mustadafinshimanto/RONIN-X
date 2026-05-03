@@ -60,51 +60,37 @@ function htmlToText(html) {
 // ── Extract search results from DuckDuckGo HTML ─────────────────────
 function parseDDGResults(html) {
   const results = [];
+  const resultBlocks = html.split(/class="result results_links/);
+  for (let i = 1; i < resultBlocks.length; i++) {
+    const block = resultBlocks[i];
+    const titleMatch = block.match(/<a[^>]+class="result__a"[^>]*>([\s\S]*?)<\/a>/i);
+    const title = titleMatch ? titleMatch[1].replace(/<[^>]+>/g, '').trim() : '';
 
-  // DuckDuckGo lite format: results are in <a> tags within specific table structure
-  // Pattern: result links with class "result-link" or within result snippets
-  const resultPattern = /<a[^>]+rel="nofollow"[^>]+href="([^"]+)"[^>]*class="result-link"[^>]*>([\s\S]*?)<\/a>/gi;
-  let match;
-  while ((match = resultPattern.exec(html)) !== null && results.length < 8) {
-    const url = match[1];
-    const title = match[2].replace(/<[^>]+>/g, '').trim();
-    if (url.startsWith('http') && title) {
-      results.push({ title, url, snippet: '' });
-    }
-  }
+    const snippetMatch = block.match(/<a[^>]+class="result__snippet"[^>]*>([\s\S]*?)<\/a>/i);
+    const snippet = snippetMatch ? snippetMatch[1].replace(/<[^>]+>/g, '').trim() : '';
 
-  // Also try to grab snippets from the result body
-  const snippetPattern = /<td[^>]*class="result-snippet"[^>]*>([\s\S]*?)<\/td>/gi;
-  let snippetIdx = 0;
-  while ((match = snippetPattern.exec(html)) !== null && snippetIdx < results.length) {
-    results[snippetIdx].snippet = match[1].replace(/<[^>]+>/g, '').trim();
-    snippetIdx++;
-  }
-
-  // Fallback: try generic link extraction if structured parsing found nothing
-  if (results.length === 0) {
-    const linkPattern = /<a[^>]+href="(https?:\/\/[^"]+)"[^>]*>([\s\S]*?)<\/a>/gi;
-    const seen = new Set();
-    while ((match = linkPattern.exec(html)) !== null && results.length < 8) {
-      const url = match[1];
-      const title = match[2].replace(/<[^>]+>/g, '').trim();
-      if (title && title.length > 5 && !seen.has(url) &&
-          !url.includes('duckduckgo.com') &&
-          !url.includes('javascript:')) {
-        seen.add(url);
-        results.push({ title, url, snippet: '' });
+    const urlMatch = block.match(/href="([^"]+uddg=([^"&]+)[^"]*)"/i);
+    let url = '';
+    if (urlMatch) {
+      try {
+        url = decodeURIComponent(urlMatch[2]);
+      } catch {
+        url = urlMatch[1];
       }
     }
-  }
 
+    if (title && url) {
+      results.push({ title, url, snippet });
+    }
+    if (results.length >= 8) break;
+  }
   return results;
 }
 
 // ── Web Search (DuckDuckGo — no API key) ─────────────────────────────
 export async function webSearch(query) {
   try {
-    // Try DuckDuckGo HTML lite first (most reliable, no JS needed)
-    const searchUrl = `https://lite.duckduckgo.com/lite/?q=${encodeURIComponent(query)}`;
+    const searchUrl = `https://html.duckduckgo.com/html/?q=${encodeURIComponent(query)}`;
 
     const res = await fetch(searchUrl, {
       headers: {

@@ -59,43 +59,46 @@ async function main() {
   divider();
   console.log();
 
-  // Use the standard callback-based readline for maximum stability on Windows
-  const rl = readline.createInterface({
-    input: process.stdin,
-    output: process.stdout,
-    terminal: true,
-  });
-
-  const askQuestion = (query) => new Promise((resolve) => rl.question(query, resolve));
-
-  // Handle Ctrl+C
-  rl.on('SIGINT', () => {
-    if (isProcessing && currentAbort) {
-      currentAbort.abort();
-      currentAbort = null;
-      console.log(C.warn('\n\n  ⚠ Generation cancelled.\n'));
-      isProcessing = false;
-      return;
-    }
-
-    ctrlCCount++;
-    if (ctrlCTimer) clearTimeout(ctrlCTimer);
-
-    if (ctrlCCount >= 2) {
-      console.log(C.dim('\n\n  Goodbye.\n'));
-      rl.close();
-      process.exit(0);
-    }
-
-    console.log(C.dim('\n  Press Ctrl+C again to exit, or type /exit.'));
-    ctrlCTimer = setTimeout(() => { ctrlCCount = 0; }, 2000);
-  });
-
   // Main Loop
   while (true) {
+    const rl = readline.createInterface({
+      input: process.stdin,
+      output: process.stdout,
+      terminal: true,
+    });
+
+    const askQuestion = (query) => new Promise((resolve) => rl.question(query, resolve));
+
+    // Handle Ctrl+C
+    rl.on('SIGINT', () => {
+      if (isProcessing && currentAbort) {
+        currentAbort.abort();
+        currentAbort = null;
+        console.log(C.warn('\n\n  ⚠ Generation cancelled.\n'));
+        isProcessing = false;
+        rl.close();
+        return;
+      }
+
+      ctrlCCount++;
+      if (ctrlCTimer) clearTimeout(ctrlCTimer);
+
+      if (ctrlCCount >= 2) {
+        console.log(C.dim('\n\n  Goodbye.\n'));
+        rl.close();
+        process.exit(0);
+      }
+
+      console.log(C.dim('\n  Press Ctrl+C again to exit, or type /exit.'));
+      ctrlCTimer = setTimeout(() => { ctrlCCount = 0; }, 2000);
+    });
+
     try {
-      const prompt = isProcessing ? '' : C.brand('❯ ');
+      const parts = process.cwd().split(/[\\/]/).filter(Boolean);
+      const minPath = parts.length > 2 ? '.../' + parts.slice(-2).join('/') : process.cwd().replace(/\\/g, '/');
+      const prompt = isProcessing ? '' : `${C.cyan(minPath)} ${C.brand('❯ ')}`;
       const input = await askQuestion(prompt);
+      rl.close();
 
       if (input === null || input === undefined) {
         // Only happens if stdin is closed
@@ -158,9 +161,8 @@ async function main() {
       await new Promise(resolve => setTimeout(resolve, 500));
     }
   }
-
-  rl.close();
 }
+
 
 function showHelp() {
   console.log();

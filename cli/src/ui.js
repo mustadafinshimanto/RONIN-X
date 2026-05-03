@@ -82,7 +82,7 @@ export function printBanner() {
 
   console.log(logo);
   console.log();
-  const infoLine = ` ${C.bold.white('RONIN-X')} ${C.dim('v1.1 beta')} │ ${C.green('Autonomous Intelligence')} │ ${C.red('Uncensored Protocol')} `;
+  const infoLine = ` ${C.bold.white('RONIN-X')} ${C.dim('v1.2 beta')} │ ${C.green('Autonomous Intelligence')} │ ${C.red('Uncensored Protocol')} `;
   console.log(' '.repeat(Math.max(0, Math.floor((80 - 60) / 2))) + infoLine);
   console.log();
 }
@@ -99,6 +99,9 @@ export function createThinkingSpinner(text = 'Thinking') {
   });
 
   let interval = null;
+  let labelInterval = null;
+  const labels = ['Thinking', 'Analyzing', 'Refining', 'Searching', 'Processing', 'Scanning'];
+  let labelIdx = 0;
 
   function startGradient() {
     if (interval) clearInterval(interval);
@@ -106,6 +109,12 @@ export function createThinkingSpinner(text = 'Thinking') {
       colorIndex = (colorIndex + 1) % GRADIENT_COLORS.length;
       spinner.text = chalk.hex(GRADIENT_COLORS[colorIndex])(text);
     }, 150);
+
+    if (labelInterval) clearInterval(labelInterval);
+    labelInterval = setInterval(() => {
+      labelIdx = (labelIdx + 1) % labels.length;
+      text = labels[labelIdx];
+    }, 2500);
   }
 
   const originalStart = spinner.start.bind(spinner);
@@ -119,6 +128,7 @@ export function createThinkingSpinner(text = 'Thinking') {
   const originalStop = spinner.stop.bind(spinner);
   spinner.stop = function () {
     if (interval) clearInterval(interval);
+    if (labelInterval) clearInterval(labelInterval);
     try { originalStop(); } catch {}
     return spinner;
   };
@@ -127,6 +137,7 @@ export function createThinkingSpinner(text = 'Thinking') {
     const original = spinner[method].bind(spinner);
     spinner[method] = function (txt) {
       if (interval) clearInterval(interval);
+      if (labelInterval) clearInterval(labelInterval);
       try { original(txt); } catch {}
       return spinner;
     };
@@ -153,18 +164,15 @@ export function divider(label, color = C.border) {
 
 // ── Tool Call Display ─────────────────────────────────────────────────
 export function printToolCall(toolName, params) {
-  const content = [];
-  content.push(`${C.cyan('Action: ')} ${C.bold.white(toolName)}`);
-
+  console.log();
+  console.log(C.cyan('┌── ') + C.bold.cyan('EXECUTION: ') + C.bold.white(toolName));
   if (params) {
     Object.entries(params).forEach(([key, val]) => {
       const displayVal = typeof val === 'string' ? val : JSON.stringify(val);
-      content.push(`${C.dim('  ' + key + ':')} ${C.yellow(displayVal)}`);
+      console.log(C.cyan('│ ') + C.dim('  ' + key + ': ') + C.yellow(displayVal));
     });
   }
-
-  console.log();
-  box(content.join('\n'), 'EXECUTION', C.blue);
+  console.log(C.cyan('└─────────────────────────────────────────────────'));
 }
 
 // ── Tool Result Display ───────────────────────────────────────────────
@@ -180,7 +188,11 @@ export function printToolResult(result, isError = false) {
     preview = lines.slice(0, maxLines).join('\n') + `\n${C.dim('... (' + (lines.length - maxLines) + ' more lines)')}`;
   }
 
-  const content = preview.split('\n').map(l => '  ' + l).join('\n');
-  box(content, status, color);
+  console.log();
+  console.log(color(`┌── `) + C.bold(color(status)));
+  preview.split('\n').forEach(l => {
+    console.log(color('│ ') + l);
+  });
+  console.log(color('└─────────────────────────────────────────────────'));
   console.log();
 }

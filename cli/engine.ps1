@@ -126,3 +126,5 @@ if ($exitCode -ne 0 -and $exitCode -ne 130) { # 130 is usually SIGINT
     Write-Host "  [!] CLI exited with code $exitCode" -ForegroundColor Yellow
     Read-Host "Press Enter to close"
 }
+
+
