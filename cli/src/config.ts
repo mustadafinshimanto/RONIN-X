@@ -1,38 +1,41 @@
 // =====================================================================
-// RONIN-X CLI — Configuration
+// RONIN-X — Configuration (Qwen3 via Ollama)
 // =====================================================================
 
-import os from 'node:os';
-import path from 'node:path';
+import os from "node:os";
+import path from "node:path";
+import { fileURLToPath } from "node:url";
+
+const __dirname = path.dirname(fileURLToPath(import.meta.url));
 
 export const CONFIG = {
-  // Ollama endpoint — defaults to localhost, override with RONIN_OLLAMA_URL env
-  // Note: OLLAMA_HOST env is typically the *bind* address (0.0.0.0), not a connect address
+  // Ollama endpoint — override with RONIN_OLLAMA_URL env
   ollamaBase: (() => {
-    if (process.env.RONIN_OLLAMA_URL) return process.env.RONIN_OLLAMA_URL.replace(/\/$/, '');
-    const host = process.env.OLLAMA_HOST || '';
-    // 0.0.0.0 is a bind-all address, not connectable — use localhost instead
-    if (!host || host === '0.0.0.0' || host === '::') return 'http://127.0.0.1:11434';
-    const cleaned = host.replace(/^https?:\/\//, '');
-    return `http://${cleaned}${cleaned.includes(':') ? '' : ':11434'}`;
+    if (process.env.RONIN_OLLAMA_URL)
+      return process.env.RONIN_OLLAMA_URL.replace(/\/$/, "");
+    const host = process.env.OLLAMA_HOST || "";
+    if (!host || host === "0.0.0.0" || host === "::")
+      return "http://127.0.0.1:11434";
+    const cleaned = host.replace(/^https?:\/\//, "");
+    return `http://${cleaned}${cleaned.includes(":") ? "" : ":11434"}`;
   })(),
 
-  // Model to use — override with RONIN_MODEL env
-  model: process.env.RONIN_MODEL || 'tripolskypetr/qwen3.5-uncensored-aggressive:9b',
+  // Qwen3 model — override with RONIN_MODEL env
+  model: process.env.RONIN_MODEL || "tripolskypetr/qwen3.5-uncensored-aggressive:9b",
 
   // Agent behaviour
-  maxToolRounds: 25,           // max autonomous tool-call rounds before forcing a stop
-  shellTimeoutMs: 120_000,     // 2 minutes per shell command
-  maxOutputChars: 12_000,      // truncate long outputs sent back to model
+  maxToolRounds: 25,
+  shellTimeoutMs: 120_000,
+  maxOutputChars: 12_000,
 
   // Session
   cwd: process.cwd(),
   platform: os.platform(),
-  shell: os.platform() === 'win32' ? 'powershell.exe' : '/bin/bash',
+  shell: os.platform() === "win32" ? "powershell.exe" : "/bin/bash",
   homeDir: os.homedir(),
 
-  // System prompt
-  get systemPrompt() {
+  // System prompt (same as RONIN-X)
+  get systemPrompt(): string {
     return `You are RONIN-X, an advanced autonomous AI assistant running inside a terminal on ${this.platform}.
 Current working directory: ${this.cwd}
 Shell: ${this.shell}

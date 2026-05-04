@@ -117,7 +117,8 @@ Write-Host ""
 # Use node directly. & is needed in PS for commands in variables, but for direct calls it's optional.
 # We want to ensure stdin is correctly passed through.
 Push-Location $ScriptDir
-node src/index.js
+# Launching using tsx/esm to handle TypeScript/React-Ink
+node --import tsx/esm src/index.tsx
 $exitCode = $LASTEXITCODE
 Pop-Location
 
