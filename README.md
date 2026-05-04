@@ -107,6 +107,30 @@ npm start
 | `RONIN_MODEL` | `tripolskypetr/qwen3.5-uncensored-aggressive:9b` | Override the Ollama model |
 | `RONIN_OLLAMA_URL` | `http://127.0.0.1:11434` | Override the Ollama API endpoint |
 
+### Remote Access (VM-to-Host Bridge)
+
+You can use the RONIN-X CLI from a guest VM (like Kali) while the main processing and Ollama model run on the Windows host. This is useful for controlling your host-side AI agent directly from your pentesting environment.
+
+#### 1. Start the Remote Listener on Windows
+From the `cli/src` directory on your Windows host, start the proxy listener:
+```bash
+# Using Node.js directly
+node remote_listener.js
+```
+*Note: This starts a TCP server on port 2222 that proxies the RONIN-X CLI.*
+
+#### 2. Connect from Kali VM
+In your Kali terminal, connect to the host using Netcat:
+```bash
+# Standard VirtualBox NAT Gateway
+nc 10.0.2.2 2222
+
+# If using Host-Only Networking
+nc 192.168.56.1 2222
+```
+
+The CLI will launch interactively within your Kali terminal, maintaining full color support and autonomous tool execution on the Windows host.
+
 ---
 
 ## ⚠️ Disclaimer
