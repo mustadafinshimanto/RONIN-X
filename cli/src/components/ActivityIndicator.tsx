@@ -101,7 +101,7 @@ export const ActivityIndicator = React.memo(function ActivityIndicator({
 
   const pulseIdx = Math.floor(tick / 3) % PULSE_COLORS.length;
 
-  const label = pendingTool ? `Running ${pendingTool.name}...` : "Thinking...";
+  const label = pendingTool ? `Running ${pendingTool.name}...` : "Hacking...";
 
   return (
     <Box marginTop={1} height={1} flexDirection="column">

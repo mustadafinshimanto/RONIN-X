@@ -94,7 +94,7 @@ npm start
 ### Features
 - **Autonomous Agent Loop** — The model reasons, calls tools, processes results, and loops until the task is done.
 - **Streaming Responses** — Tokens stream to the terminal in real-time as the model generates.
-- **Thinking Animation** — Gradient-cycling spinner (like Gemini CLI) while the model is processing.
+- **Hacking Animation** — Gradient-cycling spinner (like Gemini CLI) while the model is processing.
 - **Local Tool Calling** — `run_command`, `read_file`, `write_file`, `list_directory`.
 - **Online Tool Calling** — `web_search` and `fetch_url` to search the web and read pages without API keys.
 - **Robustness & Stability** — Complete error trapping via global handlers, automatic duplicate tool call detection, and Resilient REPL loops that prevent crashing.
