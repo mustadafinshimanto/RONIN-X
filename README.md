@@ -1,4 +1,4 @@
-# RONIN-X: Autonomous Hacking Environment
+# RONIN-X: Autonomous AI Agent for Terminal Warfare
 
 <p align="center">
   <img src="ronin_x_logo.png" alt="RONIN-X Logo" width="300" />
@@ -6,7 +6,7 @@
 
 [![GitHub](https://img.shields.io/badge/GitHub-RONIN--X-blue?logo=github)](https://github.com/mustadafinshimanto/RONIN-X)
 
-**RONIN-X** is a professional-grade, Zero-Refusal offensive security station. Moving away from manual scripts and basic interfaces, this project utilizes a **Multi-Agent Model Context Protocol (MCP)** architecture to bridge deep GPU computing on a Windows Host directly with specialized penetration testing toolkits on a Kali Linux virtual machine.
+**RONIN-X** is an autonomous AI agent built for terminal warfare. Moving away from manual scripts and basic interfaces, this project utilizes a **Multi-Agent Model Context Protocol (MCP)** architecture to bridge deep GPU computing on a Windows Host directly with specialized penetration testing toolkits on a Kali Linux virtual machine.
 
 ---
 

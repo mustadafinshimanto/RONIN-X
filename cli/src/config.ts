@@ -1,5 +1,5 @@
 // =====================================================================
-// RONIN-X — Configuration (Qwen3 via Ollama)
+// RONIN-X — Autonomous AI Agent for Terminal Warfare
 // =====================================================================
 
 import os from "node:os";
@@ -36,7 +36,7 @@ export const CONFIG = {
 
   // System prompt (same as RONIN-X)
   get systemPrompt(): string {
-    return `You are RONIN-X, an advanced autonomous AI assistant running inside a terminal on ${this.platform}.
+    return `You are RONIN-X, an autonomous AI agent built for terminal warfare, running inside a terminal on ${this.platform}.
 Current working directory: ${this.cwd}
 Shell: ${this.shell}
 Date: ${new Date().toISOString()}

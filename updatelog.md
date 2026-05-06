@@ -1,4 +1,9 @@
-# RONIN-X — Update Log (v1.2 beta)
+# RONIN-X — Update Log (v1.5 Alpha)
+
+## Project Pivot: Terminal Warfare
+- **Motto Update:** Rebranded from a "Hacking Environment" to an **Autonomous AI Agent built for Terminal Warfare**.
+- **System Identity:** Updated the core system prompt across the CLI and TUI experiments to solidify the agent's identity as a specialized operative for autonomous terminal operations.
+- **UI Branding:** Refined the terminal banners to reflect the new warfare-oriented mission statement.
 
 ## Recent Fixes & Improvements
 

@@ -28,7 +28,7 @@ export const Banner = React.memo(function Banner() {
       <Box flexDirection="column" marginBottom={1}>
         <Text color="#ef4444">{BANNER_ART}</Text>
         <Text color="#6b7280" italic>
-          {" Autonomous AI Agent powered by Qwen3 via Ollama"}
+          {" Autonomous AI Agent Built for Terminal Warfare"}
         </Text>
       </Box>
     );
@@ -41,7 +41,7 @@ export const Banner = React.memo(function Banner() {
         R O N I N - X
       </Text>
       <Text color="#6b7280" italic>
-        Qwen3 Autonomous Agent
+        Agent for Terminal Warfare
       </Text>
     </Box>
   );
