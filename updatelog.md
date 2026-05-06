@@ -4,6 +4,7 @@
 - **Motto Update:** Rebranded from a "Hacking Environment" to an **Autonomous AI Agent built for Terminal Warfare**.
 - **System Identity:** Updated the core system prompt across the CLI and TUI experiments to solidify the agent's identity as a specialized operative for autonomous terminal operations.
 - **UI Branding:** Refined the terminal banners to reflect the new warfare-oriented mission statement.
+- **Documentation Overhaul:** Removed all legacy references to HexStrike-AI and updated the Architecture and Deployment guides to reflect the custom-built RONIN-X CLI Agent workflow.
 
 ## Recent Fixes & Improvements
 

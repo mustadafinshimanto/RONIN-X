@@ -18,7 +18,7 @@ The system is broken down into three specialized tiers:
 | :--- | :--- | :--- |
 | **The Brain** (Host) | **Qwen 3.5 9B Uncensored** | Hosted on Windows via Ollama, utilizing an RTX 3070 Ti. Brings native reasoning loops without the "policing" constraints of traditional models. |
 | **The Bridge** (Network) | **Ollama Remote API** | Securely exposes the GPU backend locally on `http://0.0.0.0:11434` over VirtualBox Host-Only/Bridged networks. |
-| **The Hands** (VM) | **HexStrike-AI (v6.0)** | A Rust-based CLI in the Kali repos that wraps 150+ security tools (Nmap, Metasploit, Nuclei) through the MCP bridge. Handles logs and status securely without sticking/looping. |
+| **The Hands** (VM) | **RONIN-X CLI Agent** | An autonomous Node.js/TypeScript agent that executes commands, manages files, and performs web research directly on the terminal. Can be bridged from Kali to Windows for unified operations. |
 
 ---
 
@@ -43,34 +43,24 @@ The Windows environment must be configured to unbind the local Ollama daemon fro
 ---
 
 ### Phase 2: Virtual Machine Configuration (Kali)
-Switch to your Kali Linux virtual machine. Connect via Terminal to map the host reasoning pipeline over to the execution layer.
+Switch to your Kali Linux virtual machine (or any guest VM). Since RONIN-X runs its execution layer on the host for maximum performance, you simply connect to the host's bridge.
 
-1. You can easily install HexStrike-AI and start the bridge using the provided automated script:
+1. **On Windows Host:** Start the remote listener (see Remote Access section below).
+2. **On Kali VM:** Ensure `netcat` is installed and connect to the host gateway:
    ```bash
-   chmod +x setup_linux.sh
-   ./setup_linux.sh
+   nc 10.0.2.2 2222
    ```
-2. The `setup_linux.sh` script will automatically install `hexstrike-ai`, start the `hexstrike_server` (port 8888) in the background, and launch the `hexstrike_mcp` bridge connected to the Windows host (`http://10.0.2.2:11434`).
-
-Alternatively, to run manually:
-```bash
-sudo apt update && sudo apt install -y hexstrike-ai
-hexstrike_server --port 8888 &
-hexstrike_mcp --server http://10.0.2.2:11434
-```
-*(Note: The `--model` flag is not supported in the current version of `hexstrike_mcp`)*.
+3. The autonomous agent will now launch directly in your Kali terminal, executing tasks on the host while you maintain control from the VM.
 
 ---
 
-## ⚔️ Tactical Operations
-
-Once the MCP Bridge is actively tunneling, you can deploy agents autonomously to run sequences. HexStrike-AI will securely format inputs, parse outputs directly back into context, and maintain log visibility on the terminal GUI without locking the shell.
+Once the agent is active (either locally or via the Remote Bridge), you can deploy it autonomously to run sequences. RONIN-X will securely format inputs, parse outputs directly back into context, and maintain log visibility on the terminal without locking the shell.
 
 **Current State & Known Limitations:**
 - **The Brain (Host):** Qwen 3.5 is active and responding on the Windows side.
-- **The Hands (VM):** `hexstrike_server` runs on port 8888, ready to execute security modules.
-- **The Bridge:** `hexstrike_mcp` tunnels the tool API into the MCP protocol.
-- **Host CLI Agent:** The `ronin-x-cli` (see below) is now available as an interactive, autonomous agent on the Windows host for direct operations.
+- **The Hands:** Custom autonomous CLI agent is ready for local and remote operations.
+- **The Bridge:** `remote_listener.ts` handles the VM-to-Host tunnel.
+- **Host CLI Agent:** The `ronin-x-cli` is fully functional with file, command, and web tools.
 
 ---
 
